@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Meus Alunos - Turma Ursinhos Carinhosos</title>
+  <style>
+    :root {
+      --bg: #e6f7ff;
+      --card: #fff;
+      --accent: #2c5282; /* Azul escuro */
+      --pos: #16a34a; /* Verde */
+      --neg: #ef4444; /* Vermelho */
+      --accent-orange: #dd6b20; /* Laranja escuro */
+      --card-orange-bg: #fffaf0; /* Fundo do card laranja claro */
+      --muted: #6b7280;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #e6f7ff 0%, #b3e0ff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px;
+    }
+    header {
+      width: 100%;
+      max-width: 1100px;
+      margin-bottom: 18px;
+    }
+    .title {
+      background: linear-gradient(90deg, #38bdf8, #22c55e); /* Azul claro e verde */
+      color: #fff;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .title h1 {
+      font-size: 20px;
+      margin: 0;
+    }
+    .title .subtitle {
+      font-size: 13px;
+      opacity: 0.95;
+    }
+    main {
+      width: 100%;
+      max-width: 1100px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(16, 24, 40, 0.06);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(16, 24, 40, 0.09);
+    }
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .mini-list {
+      max-height: 140px;
+      overflow: auto;
+      margin-top: 8px;
+      border-radius: 8px;
+      padding: 6px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.02), transparent);
+    }
+    .mini-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.02);
+      margin-bottom: 6px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 40;
+      background: rgba(0,0,0,0.5);
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.2);
+      max-height: 90vh;
+      overflow: auto;
+    }
+    .modal header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .close-btn {
+      background: #111827;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+    }
+    .presence-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #e6e6e6;
+      cursor: pointer;
+      background: #fff;
+      color: #000;
+      font-weight: 500;
+    }
+    .presence-btn.present-selected {
+      background: var(--pos) !important;
+      color: #fff !important;
+      border-color: var(--pos) !important;
+      font-weight: bold;
+    }
+    .presence-btn.absent-selected {
+      background: var(--neg) !important;
+      color: #fff !important;
+      border-color: var(--neg) !important;
+      font-weight: bold;
+    }
+    .btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+    }
+    .btn.save {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn.clear {
+      background: #e6e6e6;
+    }
+    .tag {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      color: #fff;
+      font-size: 12px;
+    }
+    .tag.pos {
+      background: var(--pos);
+    }
+    .tag.neg {
+      background: var(--neg);
+    }
+    footer {
+      margin-top: 18px;
+      color: #374151;
+      font-size: 13px;
+    }
+    .attendance-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+    }
+    .attendance-table th, .attendance-table td {
+        padding: 8px 12px;
+        text-align: center;
+        border: 1px solid #e6e6e6;
+    }
+    .attendance-table th {
+        background-color: #f3f4f6;
+    }
+    .attendance-table td:first-child {
+        text-align: left;
+        font-weight: 600;
+    }
+    .presence-controls-cell .presence-btn {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+    .student-obs-item {
+      padding: 10px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .student-obs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .student-obs-header h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .mood-selector .mood-btn {
+      font-size: 20px;
+      padding: 2px 6px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      background: none;
+    }
+    .mood-selector .mood-btn.selected {
+      background-color: #dbeafe;
+      border-color: #93c5fd;
+    }
+    .student-obs-details {
+      display: none;
+      margin-top: 12px;
+      border-top: 1px solid #eee;
+      padding-top: 12px;
+    }
+    .student-obs-item.expanded .student-obs-details {
+      display: block;
+    }
+    .student-obs-details textarea {
+      width: 100%;
+      min-height: 60px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #e6e6e6;
+    }
+    .suggestion-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .suggestion-btn {
+      padding: 4px 8px;
+      border-radius: 12px;
+      background-color: #f3f4f6;
+      border: 1px solid #e6e6e6;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background-color 0.2s;
+    }
+    .suggestion-btn:hover {
+      background-color: #e5e7eb;
+    }
+    .form-group {
+        margin-bottom: 16px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+    .form-group textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-family: inherit;
+        font-size: 14px;
+    }
+    @media (max-width: 880px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title">
+      <div>
+        <h1>Meus Alunos — Turma Ursinhos Carinhosos</h1>
+        <div class="subtitle">Painel de controle para chamada e observações</div>
+      </div>
+      <div>
+        <small style="color: rgba(255, 255, 255, 0.9); font-weight: 600">Prof. Rodrigo — Sala: 101</small>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="grid">
+      <div class="card" id="card-chamada" role="button" tabindex="0">
+        <h2>Lista de Chamada</h2>
+        <p>Abra para marcar presença e ausência.</p>
+        <div class="mini-list" id="mini-chamada"></div>
+      </div>
+      <div class="card" id="card-obs-neg">
+        <h2>Observação Negativa</h2>
+        <p>Abra para registrar observações negativas.</p>
+        <div class="mini-list" id="mini-obs-neg"></div>
+      </div>
+      <div class="card" id="card-obs-pos">
+        <h2>Observação Positiva</h2>
+        <p>Abra para registrar observações positivas.</p>
+        <div class="mini-list" id="mini-obs-pos"></div>
+      </div>
+      <div class="card" id="card-ia">
+        <h2>Análise de Comportamento por IA</h2>
+        <p>Análise de comportamento e evolução dos alunos.</p>
+        <div class="mini-list" id="mini-ia"></div>
+      </div>
+    </section>
+  </main>
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" id="modal-root">
+      <header>
+        <strong id="modal-title">Modal</strong>
+        <div>
+          <button class="btn clear" id="modal-clear">Limpar</button>
+          <button class="btn" id="modal-pdf">Salvar como PDF</button>
+          <button class="close-btn" id="modal-close">Fechar</button>
+        </div>
+      </header>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <footer>
+    <div>Desenvolvido para uso em sala — personalize e salve localmente.</div>
+  </footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script>
+    // Estado
+    let students = [];
+    let observations = [];
+    let attendance = {};
+    let activities = {};
+    let currentModal = '';
+
+    const positiveSuggestions = ["Participou ativamente.", "Ajudou os colegas.", "Concluiu as tarefas.", "Mostrou interesse.", "Comportamento exemplar."];
+    const negativeSuggestions = ["Estava disperso.", "Não realizou as atividades.", "Dificuldade de interação.", "Comportamento agitado.", "Precisou de mediação."];
+
+    // Elementos
+    const cardChamada = document.getElementById('card-chamada');
+    const cardObsNeg = document.getElementById('card-obs-neg');
+    const cardObsPos = document.getElementById('card-obs-pos');
+    const cardIA = document.getElementById('card-ia');
+    const backdrop = document.getElementById('modal-backdrop');
+    const modalTitle = document.getElementById('modal-title');
+    const modalBody = document.getElementById('modal-body');
+    const modalClose = document.getElementById('modal-close');
+    const modalClear = document.getElementById('modal-clear');
+    const modalPDF = document.getElementById('modal-pdf');
+    const miniChamada = document.getElementById('mini-chamada');
+    const miniObsNeg = document.getElementById('mini-obs-neg');
+    const miniObsPos = document.getElementById('mini-obs-pos');
+    const miniIA = document.getElementById('mini-ia');
+
+    // Funções auxiliares
+    const formatDateInputValue = (d) => {
+      const dt = new Date(d);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const day = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    const refreshMiniLists = () => {
+      const today = formatDateInputValue(new Date());
+      // Chamada
+      miniChamada.innerHTML = '';
+      for (let s of students.slice(0, 6)) {
+        const row = document.createElement('div');
+        row.className = 'mini-item';
+        const state = (attendance[today] && attendance[today][s.id]) || '—';
+        row.innerHTML = `<div>${s.name}</div><div>${state === 'present' ? 'Presente' : state === 'absent' ? 'Falta' : '—'}</div>`;
+        miniChamada.appendChild(row);
+      }
+      // Observações
+      for (let type of ['pos', 'neg']) {
+        const miniList = type === 'pos' ? miniObsPos : miniObsNeg;
+        miniList.innerHTML = '';
+        const relevantObs = observations.filter(o => o.type === type).slice(0, 6);
+        for (let o of relevantObs) {
+          const st = students.find(s => s.id === o.studentId);
+          if (st) {
+            const el = document.createElement('div');
+            el.className = 'mini-item';
+            const moodEmoji = o.mood === 'happy' ? '😊' : o.mood === 'sad' ? '😢' : o.mood === 'angry' ? '😠' : '';
+            el.innerHTML = `<div>${st.name} ${moodEmoji}</div><div style="color:var(--${type});font-weight:700">${o.text.slice(0, 20)}${o.text.length > 20 ? '…' : ''}</div>`;
+            miniList.appendChild(el);
+          }
+        }
+      }
+    };
+
+    const openModal = (title, bodyHtml, modalId) => {
+      currentModal = modalId;
+      modalTitle.textContent = title;
+      modalBody.innerHTML = bodyHtml;
+      modalClear.style.display = (modalId === 'observations') ? 'inline-block' : 'none';
+      modalPDF.style.display = (currentModal !== 'students') ? 'inline-block' : 'none';
+      backdrop.classList.add('show');
+    };
+    
+    // Modal Adicionar Aluno
+    const openAddStudent = () => {
+        const bodyHtml = `
+            <div>
+                <label style="font-weight:700">Nome do Aluno:</label>
+                <input id="new-student-name" type="text" placeholder="Ex: João Silva" style="padding:8px; border-radius:8px; border:1px solid #e6e6e6; width:100%; margin-top:8px;" />
+                <button id="add-student-btn" class="btn save" style="margin-top:12px;">Adicionar Aluno</button>
+            </div>
+            <div id="student-list" style="margin-top:20px;">
+                <p style="font-weight:700">Alunos Atuais:</p>
+                <ul id="current-students-list" style="list-style:none; padding:0; margin:0;"></ul>
+            </div>
+        `;
+        openModal('Gerenciar Alunos', bodyHtml, 'students');
+        const newStudentNameInput = document.getElementById('new-student-name');
+        const addStudentBtn = document.getElementById('add-student-btn');
+        const currentStudentsList = document.getElementById('current-students-list');
+
+        const renderStudentList = () => {
+            currentStudentsList.innerHTML = '';
+            students.forEach(s => {
+                const li = document.createElement('li');
+                li.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:8px; border-bottom:1px solid #e6e6e6;';
+                li.innerHTML = `<span>${s.name}</span><button class="btn clear remove-student-btn" data-id="${s.id}">Remover</button>`;
+                currentStudentsList.appendChild(li);
+            });
+            document.querySelectorAll('.remove-student-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const studentId = +e.target.dataset.id;
+                    if(confirm(`Tem certeza que deseja remover o aluno?`)){
+                        students = students.filter(s => s.id !== studentId);
+                        localStorage.setItem('students', JSON.stringify(students));
+                        renderStudentList();
+                        refreshMiniLists();
+                    }
+                });
+            });
+        };
+
+        addStudentBtn.addEventListener('click', () => {
+            const newName = newStudentNameInput.value.trim();
+            if (newName) {
+                const newId = students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 1;
+                students.push({id: newId, name: newName});
+                localStorage.setItem('students', JSON.stringify(students));
+                newStudentNameInput.value = '';
+                renderStudentList();
+                refreshMiniLists();
+            }
+        });
+        
+        renderStudentList();
+    };
+
+    // Modal Chamada
+    const openChamada = () => {
+      if (students.length === 0) { alert('Adicione alunos primeiro.'); openAddStudent(); return; }
+      const today = formatDateInputValue(new Date());
+      let bodyHtml = `
+        <div id="pdf-content">
+          <div style="display:flex; align-items: center; justify-content: space-between; margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+            <div>
+                <label style="font-weight:700">Selecione o dia:</label>
+                <input id="chamada-date" type="date" value="${today}" style="padding: 6px; border-radius: 6px; border: 1px solid #ccc;"/>
+            </div>
+            <div>
+              <button id="clear-attendance" class="btn clear">Limpar Histórico</button>
+              <button id="salvar-chamada" class="btn save">Salvar Chamada</button>
+            </div>
+          </div>
+          <div style="overflow-x: auto;" id="attendance-table-wrapper">
+            <table class="attendance-table" id="attendance-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>`;
+      openModal('Histórico de Chamada', bodyHtml, 'attendance');
+      
+      const tableHead = modalBody.querySelector('#attendance-table thead');
+      const tableBody = modalBody.querySelector('#attendance-table tbody');
+      const dateInput = modalBody.querySelector('#chamada-date');
+
+      const render = () => {
+        const selectedDate = dateInput.value;
+        const recordedDates = Object.keys(attendance).sort();
+        const allDates = [...new Set([...recordedDates, selectedDate])].sort();
+        tableHead.innerHTML = '';
+        let headerHtml = '<tr><th>Aluno</th>';
+        allDates.forEach(date => { headerHtml += `<th>${date.split('-').reverse().join('/')}</th>`; });
+        headerHtml += '</tr>';
+        tableHead.innerHTML = headerHtml;
+        
+        tableBody.innerHTML = '';
+        students.forEach(s => {
+          let studentHtml = `<tr><td>${s.name}</td>`;
+          allDates.forEach(date => {
+            const state = (attendance[date] && attendance[date][s.id]) || null;
+            if (date === selectedDate) {
+              studentHtml += `
+                <td class="presence-controls-cell">
+                  <button class="presence-btn present ${state === 'present' ? 'present-selected' : ''}" data-id="${s.id}" data-date="${date}" data-type="present">P</button>
+                  <button class="presence-btn absent ${state === 'absent' ? 'present-selected' : ''}" data-id="${s.id}" data-date="${date}" data-type="absent">F</button>
+                </td>`;
+            } else {
+              studentHtml += `<td><span class="tag ${state === 'present' ? 'pos' : state === 'absent' ? 'neg' : ''}" style="width: 20px; display: inline-block; text-align: center;">
+                    ${state === 'present' ? 'P' : state === 'absent' ? 'F' : '—'}</span></td>`;
+            }
+          });
+          studentHtml += '</tr>';
+          tableBody.innerHTML += studentHtml;
+        });
+        
+        tableBody.querySelectorAll('.presence-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            const id = +b.dataset.id;
+            const date = b.dataset.date;
+            const type = b.dataset.type;
+            if (!attendance[date]) attendance[date] = {};
+            if(attendance[date][id] === type) { delete attendance[date][id]; } 
+            else { attendance[date][id] = type; }
+            render();
+            refreshMiniLists();
+          });
+        });
+      };
+
+      render();
+      dateInput.addEventListener('change', render);
+
+      modalBody.querySelector('#salvar-chamada').addEventListener('click', () => {
+        localStorage.setItem('attendance', JSON.stringify(attendance));
+        alert('Histórico de chamada salvo!');
+        refreshMiniLists();
+      });
+
+      modalBody.querySelector('#clear-attendance').addEventListener('click', () => {
+        if (confirm('TEM CERTEZA?\nIsso apagará permanentemente TODO o histórico de chamadas.')) {
+            attendance = {};
+            localStorage.removeItem('attendance');
+            render();
+            alert('Histórico de chamadas apagado.');
+        }
+      });
+    };
+
+    // Modal Observações (Nova Versão)
+    const openObservations = (mode) => {
+      if (students.length === 0) { alert('Adicione alunos primeiro.'); openAddStudent(); return; }
+      const today = formatDateInputValue(new Date());
+      const suggestions = mode === 'pos' ? positiveSuggestions : negativeSuggestions;
+      const title = mode === 'neg' ? 'Observações - Negativas' : 'Observações - Positivas';
+
+      let bodyHtml = `
+        <div id="pdf-content">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <label style="font-weight:700">Data da Observação:</label>
+                    <input id="obs-date" type="date" value="${today}" style="padding: 6px; border-radius: 6px; border: 1px solid #ccc;"/>
+                </div>
+                <button id="save-all-obs" class="btn save">Salvar Observações do Dia</button>
+            </div>
+            <div id="student-observation-list"></div>
+        </div>`;
+      openModal(title, bodyHtml, 'observations');
+      
+      const listEl = modalBody.querySelector('#student-observation-list');
+      const dateInput = modalBody.querySelector('#obs-date');
+      
+      const render = () => {
+        const selectedDate = dateInput.value;
+        listEl.innerHTML = '';
+        
+        students.forEach(s => {
+          const obs = observations.find(o => o.studentId === s.id && o.type === mode && o.day === selectedDate) || {};
+          const item = document.createElement('div');
+          item.className = 'student-obs-item';
+          item.dataset.id = s.id;
+          
+          let suggestionButtonsHtml = '<div class="suggestion-buttons">';
+          suggestions.forEach(suggestion => {
+              suggestionButtonsHtml += `<button class="suggestion-btn">${suggestion}</button>`;
+          });
+          suggestionButtonsHtml += '</div>';
+
+          item.innerHTML = `
+            <div class="student-obs-header">
+              <h3>${s.name}</h3>
+              <div class="mood-selector" data-id="${s.id}">
+                <button class="mood-btn ${obs.mood === 'happy' ? 'selected' : ''}" data-mood="happy">😊</button>
+                <button class="mood-btn ${obs.mood === 'sad' ? 'selected' : ''}" data-mood="sad">😢</button>
+                <button class="mood-btn ${obs.mood === 'angry' ? 'selected' : ''}" data-mood="angry">😠</button>
+              </div>
+            </div>
+            <div class="student-obs-details">
+              <textarea placeholder="Escreva a observação...">${obs.text || ''}</textarea>
+              ${suggestionButtonsHtml}
+            </div>
+          `;
+          listEl.appendChild(item);
+        });
+
+        listEl.querySelectorAll('.student-obs-header').forEach(header => {
+            header.addEventListener('click', (e) => {
+                if (e.target.closest('.mood-btn')) return;
+                const item = header.closest('.student-obs-item');
+                if (e.target.closest('.student-obs-header')) {
+                  item.classList.toggle('expanded');
+                }
+            });
+        });
+        
+        listEl.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const parent = btn.parentElement;
+                const currentSelection = btn.classList.contains('selected');
+                parent.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+                if (!currentSelection) {
+                  btn.classList.add('selected');
+                }
+            });
+        });
+
+        listEl.querySelectorAll('.suggestion-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const details = btn.closest('.student-obs-details');
+                const textarea = details.querySelector('textarea');
+                textarea.value += (textarea.value.trim() ? ' ' : '') + btn.textContent;
+            });
+        });
+      };
+      
+      render();
+      dateInput.addEventListener('change', render);
+
+      modalBody.querySelector('#save-all-obs').addEventListener('click', () => {
+        const selectedDate = dateInput.value;
+        listEl.querySelectorAll('.student-obs-item').forEach(item => {
+            const studentId = +item.dataset.id;
+            const text = item.querySelector('textarea')?.value.trim();
+            const selectedMoodBtn = item.querySelector('.mood-btn.selected');
+            const mood = selectedMoodBtn ? selectedMoodBtn.dataset.mood : undefined;
+
+            observations = observations.filter(o => !(o.studentId === studentId && o.type === mode && o.day === selectedDate));
+            if (text || mood) {
+                observations.unshift({ studentId, text: text || '', mood, type: mode, day: selectedDate, timestamp: new Date().toISOString() });
+            }
+        });
+        alert('Observações salvas para o dia ' + selectedDate.split('-').reverse().join('/'));
+        refreshMiniLists();
+      });
+    };
+    
+    // Modal Atividades Realizadas
+    const openActivities = () => {
+        const today = formatDateInputValue(new Date());
+        let bodyHtml = `
+            <div id="pdf-content">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+                    <div>
+                        <label style="font-weight:700">Data da Atividade:</label>
+                        <input id="activity-date" type="date" value="${today}" style="padding: 6px; border-radius: 6px; border: 1px solid #ccc;"/>
+                    </div>
+                    <button id="save-activity" class="btn" style="background-color: var(--accent-orange); color: #fff;">Salvar Atividade</button>
+                </div>
+                <div class="form-group">
+                    <label for="lesson-plan">Plano de Aula do Dia</label>
+                    <textarea id="lesson-plan"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="class-observation">Observação de Como Foi a Aula</label>
+                    <textarea id="class-observation"></textarea>
+                </div>
+            </div>`;
+        openModal('Atividades Realizadas', bodyHtml, 'activities');
+
+        const dateInput = document.getElementById('activity-date');
+        const lessonPlanInput = document.getElementById('lesson-plan');
+        const classObservationInput = document.getElementById('class-observation');
+        const saveBtn = document.getElementById('save-activity');
+
+        const render = () => {
+            const selectedDate = dateInput.value;
+            const dayActivity = activities[selectedDate] || { lessonPlan: '', classObservation: '' };
+            lessonPlanInput.value = dayActivity.lessonPlan;
+            classObservationInput.value = dayActivity.classObservation;
+        };
+
+        dateInput.addEventListener('change', render);
+        saveBtn.addEventListener('click', () => {
+            const selectedDate = dateInput.value;
+            activities[selectedDate] = {
+                lessonPlan: lessonPlanInput.value.trim(),
+                classObservation: classObservationInput.value.trim()
+            };
+            alert('Atividade do dia salva com sucesso!');
+        });
+        render();
+    };
+
+    // Geração de PDF Melhorada
+    const saveToPdf = async () => {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const title = modalTitle.textContent;
+        const date = new Date().toLocaleDateString('pt-BR');
+        
+        pdf.setFontSize(18);
+        pdf.text(title, 105, 15, { align: 'center' });
+        pdf.setFontSize(10);
+        pdf.text(`Relatório gerado em: ${date}`, 105, 22, { align: 'center' });
+
+        if (currentModal === 'attendance') {
+            const wrapper = document.getElementById('attendance-table-wrapper');
+            const originalOverflow = wrapper.style.overflowX;
+            wrapper.style.overflowX = 'visible';
+            const canvas = await html2canvas(document.getElementById('attendance-table'), { scale: 2 });
+            wrapper.style.overflowX = originalOverflow;
+            const imgData = canvas.toDataURL('image/png');
+            const imgWidth = 190;
+            const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            pdf.addImage(imgData, 'PNG', 10, 30, imgWidth, imgHeight);
+        } else if (currentModal === 'observations') {
+            let y = 35;
+            const selectedDate = document.getElementById('obs-date').value.split('-').reverse().join('/');
+            pdf.setFontSize(12);
+            pdf.text(`Observações do dia: ${selectedDate}`, 15, y);
+            y += 10;
+            
+            for (const student of students) {
+                if (y > 270) { pdf.addPage(); y = 15; }
+                pdf.setFontSize(11);
+                pdf.setFont(undefined, 'bold');
+                pdf.text(`Aluno: ${student.name}`, 15, y);
+                y += 7;
+                pdf.setFont(undefined, 'normal');
+
+                const obsDate = document.getElementById('obs-date').value;
+                const posObs = observations.find(o => o.studentId === student.id && o.day === obsDate && o.type === 'pos');
+                const negObs = observations.find(o => o.studentId === student.id && o.day === obsDate && o.type === 'neg');
+
+                const formatObs = (obs) => {
+                    if (!obs) return 'Nenhuma.';
+                    const moodEmoji = obs.mood === 'happy' ? '😊' : obs.mood === 'sad' ? '😢' : obs.mood === 'angry' ? '😠' : '';
+                    return `Humor: ${moodEmoji || 'N/A'}. Observação: ${obs.text || 'Nenhuma.'}`;
+                };
+                pdf.setFontSize(10);
+                const posText = `- Positiva: ${formatObs(posObs)}`;
+                const negText = `- Negativa: ${formatObs(negObs)}`;
+                const splitPosText = pdf.splitTextToSize(posText, 170);
+                const splitNegText = pdf.splitTextToSize(negText, 170);
+
+                pdf.text(splitPosText, 20, y);
+                y += (splitPosText.length * 5) + 3;
+                
+                if (y > 270) { pdf.addPage(); y = 15; }
+                pdf.text(splitNegText, 20, y);
+                y += (splitNegText.length * 5) + 8;
+            }
+        }
+        pdf.save(`${title.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`);
+    };
+
+    // Event Listeners
+    cardChamada.addEventListener('click', openChamada);
+    cardObsNeg.addEventListener('click', () => openObservations('neg'));
+    cardObsPos.addEventListener('click', () => openObservations('pos'));
+    modalClose.addEventListener('click', () => backdrop.classList.remove('show'));
+    modalPDF.addEventListener('click', saveToPdf);
+
+    modalClear.addEventListener('click', () => {
+        if (confirm('Tem certeza que deseja limpar TODAS as observações de TODOS os dias?')) {
+            observations = [];
+            localStorage.removeItem('observations');
+            refreshMiniLists();
+            alert('Todas as observações foram removidas.');
+            if(document.querySelector('#student-observation-list')) {
+                const currentMode = modalTitle.textContent.includes('Negativas') ? 'neg' : 'pos';
+                openObservations(currentMode);
+            }
+        }
+    });
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) { backdrop.classList.remove('show'); }
+    });
+
+    const restoreState = () => {
+      students = JSON.parse(localStorage.getItem('students') || '[]');
+      observations = JSON.parse(localStorage.getItem('observations') || '[]');
+      activities = JSON.parse(localStorage.getItem('activities') || '{}');
+      const att = localStorage.getItem('attendance');
+      if (att) { Object.assign(attendance, JSON.parse(att)); }
+      refreshMiniLists();
+    };
+
+    setInterval(() => {
+      localStorage.setItem('students', JSON.stringify(students));
+      localStorage.setItem('observations', JSON.stringify(observations));
+      localStorage.setItem('attendance', JSON.stringify(attendance));
+      localStorage.setItem('activities', JSON.stringify(activities));
+    }, 3000);
+
+    restoreState();
+    
+    // Botão Gerenciar Alunos
+    const manageStudentsBtn = document.createElement('button');
+    manageStudentsBtn.textContent = 'Gerenciar Alunos';
+    manageStudentsBtn.className = 'btn';
+    manageStudentsBtn.style.cssText = 'background-color:var(--accent); color:#fff; margin-bottom:18px; font-size:16px; width:100%; padding:12px 18px;';
+    document.querySelector('main').prepend(manageStudentsBtn);
+    manageStudentsBtn.addEventListener('click', openAddStudent);
+
+    // Card Atividades Realizadas
+    const cardAtividades = document.createElement('div');
+    cardAtividades.className = 'card';
+    cardAtividades.id = 'card-atividades';
+    cardAtividades.innerHTML = `<h2 style="color: var(--accent-orange);">Atividades Realizadas</h2><p>Registre o plano de aula e observações do dia.</p>`;
+    cardAtividades.style.background = 'var(--card-orange-bg)';
+    document.querySelector('.grid').appendChild(cardAtividades);
+    cardAtividades.addEventListener('click', openActivities);
+
+  </script>
+</body>
+</html>
